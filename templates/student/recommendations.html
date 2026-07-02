@@ -1,0 +1,17 @@
+<h2>Recommended Jobs</h2>
+
+{% for job in results %}
+<div style="border:1px solid #ccc; padding:10px; margin:10px;">
+    <h3>{{ job.title }}</h3>
+    <p><b>{{ job.company }}</b></p>
+    <p>Score: {{ job.score }}</p>
+    <p>Fit: {{ job.job_fit }}</p>
+
+    <p>Missing Skills:</p>
+    <ul>
+        {% for skill in job.missing_skills %}
+        <li>{{ skill }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endfor %}

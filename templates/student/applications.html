@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}My Applications{% endblock %}
+{% block content %}
+<div class="container page">
+  <h1>My Applications</h1>
+  <p>Track every application's progress through the hiring pipeline.</p>
+
+  {% if applications %}
+    <div class="grid grid-2">
+      {% for app in applications %}
+      <div class="card">
+        <div class="flex-between">
+          <h3 class="mb-0">{{ app.title }}</h3>
+          <span class="badge badge-{{ app.status.lower() }}">{{ app.status }}</span>
+        </div>
+        <p class="mb-1">{{ app.company_name }} &middot; {{ app.location or 'Remote' }} &middot; {{ app.job_type }}</p>
+
+        {# ---- Signature element: the status stepper ----
+           Encodes real progress: each dot is "done" up to the current
+           status, except the Rejected path, which breaks the pipeline
+           visually (red) rather than pretending progress continued. #}
+        {% set steps = ['Pending', 'Shortlisted', 'Selected'] %}
+        {% set current_index = steps.index(app.status) if app.status in steps else -1 %}
+        <div class="stepper">
+          {% for step in steps %}
+            <div class="step
+              {% if app.status == 'Rejected' and loop.index0 == 0 %}done
+              {% elif app.status == 'Rejected' %}rejected
+              {% elif loop.index0 < current_index %}done
+              {% elif loop.index0 == current_index %}current
+              {% endif %}">
+              <div class="dot"></div>
+              {% if not loop.last %}<div class="line"></div>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+        <div class="stepper-labels">
+          <span>Applied</span><span>Shortlisted</span><span>{{ 'Rejected' if app.status == 'Rejected' else 'Selected' }}</span>
+        </div>
+
+        <p class="mt-2 mb-0 muted" style="font-size: 0.8rem;">Applied on {{ app.applied_at.strftime('%d %b %Y') }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>No applications yet</h3>
+      <p>Once you apply to a job, its progress will appear here.</p>
+      <a href="{{ url_for('student.jobs') }}" class="btn btn-primary">Browse Jobs</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Edit Job{% endblock %}
+{% block content %}
+<div class="container page page-narrow">
+  <h1>Edit Job</h1>
+  <p>Update the details below. Changes apply immediately to the live listing.</p>
+
+  <form method="POST" action="{{ url_for('company.edit_job', job_id=job.job_id) }}" class="card form" data-validate novalidate>
+    <div class="form-group">
+      <label for="title">Job Title *</label>
+      <input type="text" id="title" name="title" data-rule="required" value="{{ job.title }}" required>
+      <small class="field-error">This field is required.</small>
+    </div>
+
+    <div class="form-group">
+      <label for="description">Job Description *</label>
+      <textarea id="description" name="description" rows="5" data-rule="required" required>{{ job.description }}</textarea>
+      <small class="field-error">This field is required.</small>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="location">Location</label>
+        <input type="text" id="location" name="location" value="{{ job.location or '' }}">
+      </div>
+      <div class="form-group">
+        <label for="job_type">Job Type</label>
+        <select id="job_type" name="job_type">
+          <option value="Full-Time" {{ 'selected' if job.job_type == 'Full-Time' }}>Full-Time</option>
+          <option value="Internship" {{ 'selected' if job.job_type == 'Internship' }}>Internship</option>
+          <option value="Part-Time" {{ 'selected' if job.job_type == 'Part-Time' }}>Part-Time</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="salary">Salary / Stipend</label>
+        <input type="text" id="salary" name="salary" value="{{ job.salary or '' }}">
+      </div>
+      <div class="form-group">
+        <label for="min_cgpa">Minimum CGPA</label>
+        <input type="number" id="min_cgpa" name="min_cgpa" step="0.1" min="0" max="10" value="{{ job.min_cgpa }}">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="eligible_branches">Eligible Branches</label>
+        <input type="text" id="eligible_branches" name="eligible_branches" value="{{ job.eligible_branches }}">
+      </div>
+      <div class="form-group">
+        <label for="status">Listing Status</label>
+        <select id="status" name="status">
+          <option value="Open" {{ 'selected' if job.status == 'Open' }}>Open (accepting applications)</option>
+          <option value="Closed" {{ 'selected' if job.status == 'Closed' }}>Closed</option>
+        </select>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+    <a href="{{ url_for('company.dashboard') }}" class="btn btn-outline">Cancel</a>
+  </form>
+</div>
+{% endblock %}

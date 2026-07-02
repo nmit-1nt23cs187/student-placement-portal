@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Student Registration{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="auth-wrapper card">
+    <h2>Create your student account</h2>
+    <p>Already registered? <a href="{{ url_for('auth.student_login') }}">Log in instead</a>.</p>
+
+    <form method="POST" action="{{ url_for('auth.student_register') }}" data-validate>
+      <div class="form-group">
+        <label for="full_name">Full Name</label>
+        <input type="text" id="full_name" name="full_name" data-rule="required" required>
+        <div class="field-error">Please enter your full name.</div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" data-rule="email" required>
+        <div class="field-error">Please enter a valid email address.</div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" data-rule="password" required>
+        <div class="field-hint">At least 6 characters.</div>
+        <div class="field-error">Password must be at least 6 characters.</div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="phone">Phone</label>
+          <input type="text" id="phone" name="phone" data-rule="phone" placeholder="9876543210">
+          <div class="field-error">Enter a valid 10-digit number.</div>
+        </div>
+        <div class="form-group">
+          <label for="cgpa">CGPA</label>
+          <input type="number" id="cgpa" name="cgpa" data-rule="cgpa" step="0.01" min="0" max="10" required>
+          <div class="field-error">CGPA must be between 0 and 10.</div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="branch">Branch</label>
+          <input type="text" id="branch" name="branch" data-rule="required" placeholder="Computer Science" required>
+          <div class="field-error">Please enter your branch.</div>
+        </div>
+        <div class="form-group">
+          <label for="graduation_year">Graduation Year</label>
+          <input type="number" id="graduation_year" name="graduation_year" placeholder="2027">
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

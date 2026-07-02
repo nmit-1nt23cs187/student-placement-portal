@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Manage Students{% endblock %}
+{% block content %}
+<div class="container page">
+  <div class="flex-between">
+    <h1>Manage Students</h1>
+    <span class="tag">{{ students|length }} total</span>
+  </div>
+
+  {% if students %}
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Email</th><th>Phone</th><th>Branch</th><th>CGPA</th><th>Grad. Year</th><th>Joined</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for s in students %}
+          <tr>
+            <td>{{ s.full_name }}</td>
+            <td>{{ s.email }}</td>
+            <td>{{ s.phone or '—' }}</td>
+            <td>{{ s.branch or '—' }}</td>
+            <td>{{ s.cgpa }}</td>
+            <td>{{ s.graduation_year or '—' }}</td>
+            <td>{{ s.created_at.strftime('%d %b %Y') }}</td>
+            <td>
+              <form method="POST" action="{{ url_for('admin.delete_student_route', student_id=s.student_id) }}"
+                    class="inline-form" data-confirm="Remove {{ s.full_name }}? This also deletes their applications.">
+                <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state"><h3>No students registered yet</h3></div>
+  {% endif %}
+</div>
+{% endblock %}

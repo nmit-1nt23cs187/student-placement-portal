@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Student Login{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="auth-wrapper card">
+    <h2>Student Login</h2>
+    <p>New here? <a href="{{ url_for('auth.student_register') }}">Create an account</a>.</p>
+
+    <form method="POST" action="{{ url_for('auth.student_login') }}" data-validate>
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" data-rule="email" required>
+        <div class="field-error">Please enter a valid email address.</div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" data-rule="required" required>
+        <div class="field-error">Please enter your password.</div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Log In</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

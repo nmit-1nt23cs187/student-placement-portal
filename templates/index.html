@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Student Placement Portal — Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <h1>Where campus placements happen, without the spreadsheet chaos.</h1>
+    <p class="lead">Students track every application in one place. Companies post roles and review applicants in minutes. Admins see the whole pipeline at a glance.</p>
+    <div class="hero-actions">
+      <a href="{{ url_for('auth.student_register') }}" class="btn btn-primary">I'm a Student</a>
+      <a href="{{ url_for('auth.company_register') }}" class="btn btn-outline">I'm Hiring</a>
+    </div>
+  </div>
+</section>
+
+<div class="container role-cards">
+  <div class="grid grid-3">
+    <div class="role-card">
+      <span class="role-tag">Student</span>
+      <h3>Apply, track, repeat</h3>
+      <p>Search open roles, apply in one click, and watch your application move through Pending → Shortlisted → Selected.</p>
+      <div class="role-actions">
+        <a href="{{ url_for('auth.student_login') }}" class="btn btn-ghost btn-sm">Log in</a>
+        <a href="{{ url_for('auth.student_register') }}" class="btn btn-primary btn-sm">Register</a>
+      </div>
+    </div>
+
+    <div class="role-card">
+      <span class="role-tag">Company</span>
+      <h3>Post once, review fast</h3>
+      <p>Publish a role with eligibility criteria, then review every applicant's profile and update their status.</p>
+      <div class="role-actions">
+        <a href="{{ url_for('auth.company_login') }}" class="btn btn-ghost btn-sm">Log in</a>
+        <a href="{{ url_for('auth.company_register') }}" class="btn btn-primary btn-sm">Register</a>
+      </div>
+    </div>
+
+    <div class="role-card">
+      <span class="role-tag">Admin</span>
+      <h3>See the full picture</h3>
+      <p>Monitor total students, companies, open roles, and applications across the entire placement drive.</p>
+      <div class="role-actions">
+        <a href="{{ url_for('auth.admin_login') }}" class="btn btn-primary btn-sm">Admin Login</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container page">
+  <h2>How it works</h2>
+  <div class="grid grid-4">
+    <div class="card"><h3>1. Register</h3><p>Students and companies create an account in under a minute.</p></div>
+    <div class="card"><h3>2. Post / Browse</h3><p>Companies publish roles. Students search and filter by keyword.</p></div>
+    <div class="card"><h3>3. Apply</h3><p>One click submits an application — no duplicate applications allowed.</p></div>
+    <div class="card"><h3>4. Track</h3><p>Status updates flow from the company straight to the student's dashboard.</p></div>
+  </div>
+</div>
+{% endblock %}

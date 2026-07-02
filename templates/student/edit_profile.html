@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="auth-wrapper card">
+    <h2>Edit Profile</h2>
+    <p>Email cannot be changed here — contact admin if you need to update it.</p>
+
+    <form method="POST" action="{{ url_for('student.profile') }}" data-validate>
+      <div class="form-group">
+        <label>Email (read-only)</label>
+        <input type="email" value="{{ student.email }}" disabled>
+      </div>
+
+      <div class="form-group">
+        <label for="full_name">Full Name</label>
+        <input type="text" id="full_name" name="full_name" data-rule="required" value="{{ student.full_name }}" required>
+        <div class="field-error">Please enter your full name.</div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="phone">Phone</label>
+          <input type="text" id="phone" name="phone" data-rule="phone" value="{{ student.phone or '' }}">
+          <div class="field-error">Enter a valid 10-digit number.</div>
+        </div>
+        <div class="form-group">
+          <label for="cgpa">CGPA</label>
+          <input type="number" id="cgpa" name="cgpa" data-rule="cgpa" step="0.01" min="0" max="10" value="{{ student.cgpa }}" required>
+          <div class="field-error">CGPA must be between 0 and 10.</div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="branch">Branch</label>
+          <input type="text" id="branch" name="branch" data-rule="required" value="{{ student.branch }}" required>
+        </div>
+        <div class="form-group">
+          <label for="graduation_year">Graduation Year</label>
+          <input type="number" id="graduation_year" name="graduation_year" value="{{ student.graduation_year or '' }}">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="resume_link">Resume Link (Google Drive / GitHub etc.)</label>
+        <input type="url" id="resume_link" name="resume_link" value="{{ student.resume_link or '' }}" placeholder="https://...">
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Save Changes</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

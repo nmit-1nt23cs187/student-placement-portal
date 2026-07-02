@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Applicants - {{ job.title }}{% endblock %}
+{% block content %}
+<div class="container page">
+  <a href="{{ url_for('company.dashboard') }}" class="back-link">&larr; Back to Dashboard</a>
+  <div class="flex-between">
+    <h1>Applicants for "{{ job.title }}"</h1>
+    <span class="tag">{{ applicants|length }} applicant{{ 's' if applicants|length != 1 else '' }}</span>
+  </div>
+
+  {% if applicants %}
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th><th>Email</th><th>Phone</th><th>Branch</th>
+            <th>CGPA</th><th>Resume</th><th>Applied On</th><th>Status</th><th>Update Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in applicants %}
+          <tr>
+            <td>{{ a.full_name }}</td>
+            <td>{{ a.email }}</td>
+            <td>{{ a.phone or '—' }}</td>
+            <td>{{ a.branch or '—' }}</td>
+            <td>{{ a.cgpa }}</td>
+            <td>
+              {% if a.resume_link %}
+                <a href="{{ a.resume_link }}" target="_blank" rel="noopener">View</a>
+              {% else %}—{% endif %}
+            </td>
+            <td>{{ a.applied_at.strftime('%d %b %Y') }}</td>
+            <td><span class="badge badge-{{ a.status.lower() }}">{{ a.status }}</span></td>
+            <td>
+              <form method="POST" action="{{ url_for('company.update_status', application_id=a.application_id) }}" class="inline-form status-form">
+                <select name="status" onchange="this.form.submit()">
+                  <option value="Pending" {{ 'selected' if a.status == 'Pending' }}>Pending</option>
+                  <option value="Shortlisted" {{ 'selected' if a.status == 'Shortlisted' }}>Shortlisted</option>
+                  <option value="Selected" {{ 'selected' if a.status == 'Selected' }}>Selected</option>
+                  <option value="Rejected" {{ 'selected' if a.status == 'Rejected' }}>Rejected</option>
+                </select>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>No applicants yet</h3>
+      <p>Share this role or wait for students to apply — applicants will appear here.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

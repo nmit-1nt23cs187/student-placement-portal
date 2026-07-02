@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Manage Companies{% endblock %}
+{% block content %}
+<div class="container page">
+  <div class="flex-between">
+    <h1>Manage Companies</h1>
+    <span class="tag">{{ companies|length }} total</span>
+  </div>
+
+  {% if companies %}
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Company</th><th>Email</th><th>Website</th><th>Joined</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for c in companies %}
+          <tr>
+            <td>{{ c.company_name }}</td>
+            <td>{{ c.email }}</td>
+            <td>
+              {% if c.website %}<a href="{{ c.website }}" target="_blank" rel="noopener">{{ c.website }}</a>{% else %}—{% endif %}
+            </td>
+            <td>{{ c.created_at.strftime('%d %b %Y') }}</td>
+            <td>
+              <form method="POST" action="{{ url_for('admin.delete_company_route', company_id=c.company_id) }}"
+                    class="inline-form" data-confirm="Remove {{ c.company_name }}? This also deletes all their job postings and related applications.">
+                <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state"><h3>No companies registered yet</h3></div>
+  {% endif %}
+</div>
+{% endblock %}

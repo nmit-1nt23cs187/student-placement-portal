@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Post a Job{% endblock %}
+{% block content %}
+<div class="container page page-narrow">
+  <h1>Post a New Job</h1>
+  <p>Fill in the role details below. Students matching the eligibility criteria will see this in their job feed.</p>
+
+  <form method="POST" action="{{ url_for('company.post_job') }}" class="card form" data-validate novalidate>
+    <div class="form-group">
+      <label for="title">Job Title *</label>
+      <input type="text" id="title" name="title" data-rule="required" placeholder="e.g. Backend Developer" required>
+      <small class="field-error">This field is required.</small>
+    </div>
+
+    <div class="form-group">
+      <label for="description">Job Description *</label>
+      <textarea id="description" name="description" rows="5" data-rule="required" placeholder="Responsibilities, what the role involves..." required></textarea>
+      <small class="field-error">This field is required.</small>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="location">Location</label>
+        <input type="text" id="location" name="location" placeholder="e.g. Bengaluru / Remote">
+      </div>
+      <div class="form-group">
+        <label for="job_type">Job Type</label>
+        <select id="job_type" name="job_type">
+          <option value="Full-Time">Full-Time</option>
+          <option value="Internship">Internship</option>
+          <option value="Part-Time">Part-Time</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="salary">Salary / Stipend</label>
+        <input type="text" id="salary" name="salary" placeholder="e.g. ₹8 LPA or ₹40,000/month">
+      </div>
+      <div class="form-group">
+        <label for="min_cgpa">Minimum CGPA</label>
+        <input type="number" id="min_cgpa" name="min_cgpa" step="0.1" min="0" max="10" placeholder="e.g. 7.0">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="eligible_branches">Eligible Branches</label>
+      <input type="text" id="eligible_branches" name="eligible_branches"
+             placeholder="e.g. Computer Science, Information Technology (leave blank for All)">
+      <small class="form-hint">Comma-separated. Leave blank to make this role open to all branches.</small>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Post Job</button>
+    <a href="{{ url_for('company.dashboard') }}" class="btn btn-outline">Cancel</a>
+  </form>
+</div>
+{% endblock %}

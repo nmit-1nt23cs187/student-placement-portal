@@ -1,0 +1,570 @@
+/* =====================================================================
+   static/css/style.css
+   Student Placement Portal — Stylesheet
+   =====================================================================
+   Design tokens (the project's "visual identity"):
+   - Ink (primary brand colour):      #1B2B4B   deep navy — trust, formality
+   - Accent (calls to action):        #E8763C   warm amber — energy, action
+   - Success / positive status:       #2F8F82   teal
+   - Danger / negative status:        #D64545   red
+   - Background:                      #F7F8FA   cool off-white
+   - Surface (cards):                 #FFFFFF
+   - Muted text:                      #5B6478
+
+   Typography:
+   - Display face (headings):  'Sora'      — geometric, confident
+   - Body face:                 'Inter'     — neutral, highly readable
+   - Data/utility face:         'JetBrains Mono' — used for stats, IDs,
+     status tags, dates: gives the "system of record" feel appropriate
+     to a portal that tracks real application data.
+
+   Signature element: the horizontal "status stepper" used on the
+   student applications page, visualising Pending -> Shortlisted ->
+   Selected/Rejected as a real pipeline, because that progression is
+   the single most meaningful piece of data in this whole product.
+   ===================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --ink: #1B2B4B;
+  --ink-light: #2C4270;
+  --accent: #E8763C;
+  --accent-dark: #C85F29;
+  --success: #2F8F82;
+  --danger: #D64545;
+  --warning: #C99A2E;
+  --bg: #F7F8FA;
+  --surface: #FFFFFF;
+  --border: #E4E7EC;
+  --text: #1F2430;
+  --text-muted: #5B6478;
+
+  --font-display: 'Sora', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 2px rgba(27, 43, 75, 0.06), 0 4px 12px rgba(27, 43, 75, 0.04);
+  --shadow-hover: 0 4px 8px rgba(27, 43, 75, 0.10), 0 10px 24px rgba(27, 43, 75, 0.08);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  color: var(--ink);
+  margin: 0 0 0.5em 0;
+  line-height: 1.2;
+}
+
+h1 { font-size: 2rem; font-weight: 700; }
+h2 { font-size: 1.5rem; font-weight: 700; }
+h3 { font-size: 1.15rem; font-weight: 600; }
+
+a { color: var(--accent-dark); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+p { color: var(--text-muted); margin: 0 0 1em 0; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------------
+   Layout helpers
+   --------------------------------------------------------------------- */
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.page {
+  padding: 32px 0 64px;
+}
+
+.grid {
+  display: grid;
+  gap: 20px;
+}
+
+.grid-2 { grid-template-columns: repeat(2, 1fr); }
+.grid-3 { grid-template-columns: repeat(3, 1fr); }
+.grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+@media (max-width: 900px) {
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+}
+
+/* ---------------------------------------------------------------------
+   Navbar
+   --------------------------------------------------------------------- */
+.navbar {
+  background: var(--ink);
+  padding: 0 24px;
+}
+
+.navbar-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+}
+
+.brand {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: #fff;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+}
+.brand span { color: var(--accent); }
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  list-style: none;
+  margin: 0; padding: 0;
+}
+
+.nav-links a {
+  color: #C9D2E8;
+  font-weight: 500;
+  font-size: 0.92rem;
+}
+.nav-links a:hover { color: #fff; text-decoration: none; }
+
+.nav-links .btn { margin-left: 4px; }
+
+/* ---------------------------------------------------------------------
+   Buttons
+   --------------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+.btn:hover { text-decoration: none; }
+.btn:active { transform: translateY(1px); }
+
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-dark); }
+
+ .btn-outline {
+    display: inline-block;
+    background-color: #f97316;   /* Orange */
+    color: white !important;
+    border: 1px solid #ea580c;
+    padding: 10px 18px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-outline:hover {
+    background-color: #ea580c;   /* Darker orange */
+    border-color: #c2410c;
+    color: white !important;
+}
+
+.btn-ghost { background: transparent; border-color: var(--border); color: var(--ink); }
+.btn-ghost:hover { background: var(--bg); }
+
+.btn-danger { background: #fff; border-color: var(--danger); color: var(--danger); }
+.btn-danger:hover { background: var(--danger); color: #fff; }
+
+.btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+.btn-block { width: 100%; }
+
+/* ---------------------------------------------------------------------
+   Cards
+   --------------------------------------------------------------------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  box-shadow: var(--shadow);
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+}
+.stat-card .stat-label {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.stat-card .stat-value {
+  font-family: var(--font-mono);
+  font-size: 1.9rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.stat-card .stat-value.accent { color: var(--accent-dark); }
+.stat-card .stat-value.success { color: var(--success); }
+
+/* ---------------------------------------------------------------------
+   Hero (landing page)
+   --------------------------------------------------------------------- */
+.hero {
+  background: linear-gradient(180deg, var(--ink) 0%, var(--ink-light) 100%);
+  color: #fff;
+  padding: 72px 0;
+}
+.hero h1 {
+  color: #fff;
+  font-size: 2.6rem;
+  max-width: 640px;
+}
+.hero p.lead {
+  color: #C9D2E8;
+  font-size: 1.1rem;
+  max-width: 560px;
+}
+.hero-actions { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+
+.role-cards { margin-top: -36px; position: relative; z-index: 2; }
+.role-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-hover);
+  padding: 24px;
+}
+.role-card .role-tag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-dark);
+  background: rgba(232, 118, 60, 0.1);
+  padding: 3px 8px;
+  border-radius: 4px;
+  display: inline-block;
+  margin-bottom: 10px;
+}
+.role-card .role-actions { display: flex; gap: 10px; margin-top: 16px; }
+
+/* ---------------------------------------------------------------------
+   Forms
+   --------------------------------------------------------------------- */
+.auth-wrapper {
+  max-width: 440px;
+  margin: 48px auto;
+}
+
+.form-group { margin-bottom: 16px; }
+
+label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+input, select, textarea {
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--text);
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(232, 118, 60, 0.15);
+}
+textarea { min-height: 110px; resize: vertical; }
+
+.field-hint { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
+.field-error { font-size: 0.78rem; color: var(--danger); margin-top: 4px; display: none; }
+
+.form-row { display: flex; gap: 14px; }
+.form-row .form-group { flex: 1; }
+
+/* ---------------------------------------------------------------------
+   Flash messages
+   --------------------------------------------------------------------- */
+.flash {
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  margin-bottom: 14px;
+  border: 1px solid transparent;
+}
+.flash-success { background: rgba(47, 143, 130, 0.1); color: var(--success); border-color: rgba(47, 143, 130, 0.25); }
+.flash-error { background: rgba(214, 69, 69, 0.08); color: var(--danger); border-color: rgba(214, 69, 69, 0.25); }
+
+/* ---------------------------------------------------------------------
+   Job cards
+   --------------------------------------------------------------------- */
+.job-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.job-card .job-title { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; color: var(--ink); }
+.job-card .job-company { color: var(--text-muted); font-size: 0.88rem; }
+.job-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+.tag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.job-card .job-actions { margin-top: auto; display: flex; gap: 10px; }
+
+.search-bar { display: flex; gap: 10px; margin-bottom: 22px; }
+.search-bar input { flex: 1; }
+
+/* ---------------------------------------------------------------------
+   Status badges
+   --------------------------------------------------------------------- */
+.badge {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 100px;
+  display: inline-block;
+}
+.badge-pending     { background: rgba(201, 154, 46, 0.12); color: var(--warning); }
+.badge-shortlisted { background: rgba(44, 66, 112, 0.10); color: var(--ink-light); }
+.badge-rejected    { background: rgba(214, 69, 69, 0.10); color: var(--danger); }
+.badge-selected    { background: rgba(47, 143, 130, 0.12); color: var(--success); }
+.badge-open        { background: rgba(47, 143, 130, 0.12); color: var(--success); }
+.badge-closed      { background: rgba(91, 100, 120, 0.12); color: var(--text-muted); }
+
+/* ---------------------------------------------------------------------
+   Signature element: the application status stepper
+   --------------------------------------------------------------------- */
+.stepper {
+  display: flex;
+  align-items: center;
+  margin: 6px 0;
+}
+.stepper .step {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+.stepper .dot {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--border);
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+}
+.stepper .line {
+  flex: 1;
+  height: 2px;
+  background: var(--border);
+}
+.stepper .step.done .dot { background: var(--success); border-color: var(--success); }
+.stepper .step.done .line { background: var(--success); }
+.stepper .step.current .dot { background: var(--accent); border-color: var(--accent); }
+.stepper .step.rejected .dot { background: var(--danger); border-color: var(--danger); }
+.stepper-labels { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; font-family: var(--font-mono); }
+
+/* ---------------------------------------------------------------------
+   Tables (admin lists)
+   --------------------------------------------------------------------- */
+table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: var(--radius); overflow: hidden; }
+th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+th { background: var(--bg); color: var(--ink); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+tr:last-child td { border-bottom: none; }
+.table-wrapper { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.table-wrapper table { border: none; }
+
+/* ---------------------------------------------------------------------
+   Simple CSS bar chart (admin dashboard) — no chart library needed.
+   --------------------------------------------------------------------- */
+.bar-chart { display: flex; flex-direction: column; gap: 10px; }
+.bar-row { display: flex; align-items: center; gap: 12px; }
+.bar-row .bar-label { width: 110px; font-size: 0.82rem; color: var(--text-muted); font-family: var(--font-mono); }
+.bar-track { flex: 1; height: 10px; background: var(--bg); border-radius: 6px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 6px; background: var(--accent); }
+.bar-row .bar-count { width: 36px; text-align: right; font-family: var(--font-mono); font-size: 0.82rem; color: var(--ink); }
+
+/* ---------------------------------------------------------------------
+   Utility
+   --------------------------------------------------------------------- */
+.flex { display: flex; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; }
+.muted { color: var(--text-muted); }
+.mt-0 { margin-top: 0; } .mt-1 { margin-top: 8px; } .mt-2 { margin-top: 16px; } .mt-3 { margin-top: 24px; }
+.mb-0 { margin-bottom: 0; } .mb-1 { margin-bottom: 8px; } .mb-2 { margin-bottom: 16px; } .mb-3 { margin-bottom: 24px; }
+.empty-state { text-align: center; padding: 48px 20px; color: var(--text-muted); }
+.empty-state h3 { color: var(--ink); }
+
+/* ---------------------------------------------------------------------
+   Company & Admin module additions
+   --------------------------------------------------------------------- */
+.page-narrow { max-width: 640px; margin: 0 auto; }
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 12px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.back-link:hover { color: var(--accent-dark); }
+
+.form-hint { display: block; margin-top: 4px; font-size: 0.78rem; color: var(--text-muted); }
+
+/* A <form> that needs to sit inline next to other controls (e.g. a
+   "Delete" button inside a table cell) instead of stacking like a
+   normal block-level form. */
+.inline-form { display: inline-block; margin: 0; }
+
+.actions-cell { display: flex; gap: 8px; white-space: nowrap; }
+
+/* The per-row status-update dropdown on the company "Applicants" page. */
+.status-form select {
+  padding: 6px 10px;
+  font-size: 0.82rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.stat-sub { font-size: 0.55em; font-weight: 500; color: var(--text-muted); }
+
+/* Clickable summary cards on the admin dashboard linking to each
+   management page — same card look as .stat-card, but with a hover
+   lift to signal that the whole card is a link. */
+.admin-quicklink {
+  display: block;
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.admin-quicklink:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+  text-decoration: none;
+}
+.admin-quicklink h3 { margin-bottom: 4px; }
+.admin-quicklink p { margin: 0; font-size: 0.88rem; }
+
+footer {
+  border-top: 1px solid var(--border);
+  padding: 24px 0;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+/* ---------------------------------------------------------------------
+   Resume Analyzer feature
+   --------------------------------------------------------------------- */
+.resume-card { margin-bottom: 8px; }
+
+.resume-upload-form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.resume-upload-form input[type="file"] {
+  font-size: 0.85rem;
+  flex: 1;
+  min-width: 200px;
+}
+
+.score-card {
+  text-align: center;
+  padding: 32px 24px;
+}
+.score-display {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.score-good { color: var(--success); }
+.score-mid  { color: var(--warning); }
+.score-low  { color: var(--danger); }
+
+.score-label { color: var(--text-muted); margin-top: 8px; margin-bottom: 0; }
+
+.skill-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.skill-pill {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+.skill-matched {
+  background: rgba(47, 143, 130, 0.12);
+  color: var(--success);
+  border: 1px solid rgba(47, 143, 130, 0.25);
+}
+.skill-missing {
+  background: rgba(214, 69, 69, 0.10);
+  color: var(--danger);
+  border: 1px solid rgba(214, 69, 69, 0.22);
+}
+
+.suggestions-list {
+  margin: 0;
+  padding-left: 20px;
+}
+.suggestions-list li {
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+.suggestions-list li:last-child { margin-bottom: 0; }

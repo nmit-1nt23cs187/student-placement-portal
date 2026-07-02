@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="container page">
+  <h1>Admin Dashboard</h1>
+  <p>System-wide overview of the placement portal.</p>
+
+  <div class="grid grid-4 mt-2">
+    <div class="stat-card">
+      <div class="stat-label">Total Students</div>
+      <div class="stat-value">{{ stats.total_students }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Companies</div>
+      <div class="stat-value">{{ stats.total_companies }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Open Jobs</div>
+      <div class="stat-value accent">{{ stats.open_jobs }} <span class="stat-sub">/ {{ stats.total_jobs }} total</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Applications</div>
+      <div class="stat-value success">{{ stats.total_applications }}</div>
+    </div>
+  </div>
+<div class="grid grid-4 mt-3">
+
+    <div class="stat-card">
+        <div class="stat-label">Pending</div>
+        <div class="stat-value">{{ stats.pending }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Shortlisted</div>
+        <div class="stat-value accent">{{ stats.shortlisted }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Selected</div>
+        <div class="stat-value success">{{ stats.selected }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Rejected</div>
+        <div class="stat-value">{{ stats.rejected }}</div>
+    </div>
+
+</div>
+
+<div class="grid grid-2 mt-3">
+
+    <div class="stat-card">
+        <div class="stat-label">Closed Jobs</div>
+        <div class="stat-value">{{ stats.closed_jobs }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Placement Rate</div>
+        <div class="stat-value success">{{ stats.placement_rate }}%</div>
+    </div>
+
+</div>
+  <h2 class="mt-3">Applications by Status</h2>
+  {% set breakdown = stats.status_breakdown or {} %}
+  {% set max_count = (breakdown.values() | list | max) if breakdown else 1 %}
+  <div class="card bar-chart">
+    {% for status in ['Pending', 'Shortlisted', 'Selected', 'Rejected'] %}
+      {% set count = breakdown.get(status, 0) %}
+      <div class="bar-row">
+        <span class="bar-label">{{ status }}</span>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: {{ (count / max_count * 100) if max_count else 0 }}%;"></div>
+        </div>
+        <span class="bar-count">{{ count }}</span>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="grid grid-3 mt-3">
+    <a href="{{ url_for('admin.manage_students') }}" class="card admin-quicklink">
+      <h3>Manage Students</h3>
+      <p>View or remove registered student accounts.</p>
+    </a>
+    <a href="{{ url_for('admin.manage_companies') }}" class="card admin-quicklink">
+      <h3>Manage Companies</h3>
+      <p>View or remove registered company accounts.</p>
+    </a>
+    <a href="{{ url_for('admin.manage_jobs') }}" class="card admin-quicklink">
+      <h3>Manage Jobs</h3>
+      <p>View or remove any job posting on the platform.</p>
+    </a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Manage Jobs{% endblock %}
+{% block content %}
+<div class="container page">
+  <div class="flex-between">
+    <h1>Manage Jobs</h1>
+    <span class="tag">{{ jobs|length }} total</span>
+  </div>
+
+  {% if jobs %}
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Title</th><th>Company</th><th>Location</th><th>Type</th><th>Status</th><th>Posted</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for j in jobs %}
+          <tr>
+            <td>{{ j.title }}</td>
+            <td>{{ j.company_name }}</td>
+            <td>{{ j.location or '—' }}</td>
+            <td>{{ j.job_type }}</td>
+            <td><span class="badge badge-{{ 'shortlisted' if j.status == 'Open' else 'rejected' }}">{{ j.status }}</span></td>
+            <td>{{ j.posted_at.strftime('%d %b %Y') }}</td>
+            <td>
+              <form method="POST" action="{{ url_for('admin.delete_job_route', job_id=j.job_id) }}"
+                    class="inline-form" data-confirm="Remove this job posting? This also deletes all its applications.">
+                <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state"><h3>No jobs posted yet</h3></div>
+  {% endif %}
+</div>
+{% endblock %}

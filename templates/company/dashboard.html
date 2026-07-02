@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Company Dashboard{% endblock %}
+{% block content %}
+<div class="container page">
+  <h1>Welcome back</h1>
+  <p>Here's an overview of your job postings and applicants.</p>
+
+  <div class="grid grid-3 mt-2">
+    <div class="stat-card">
+      <div class="stat-label">Total Jobs Posted</div>
+      <div class="stat-value">{{ summary.total_jobs }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Currently Open</div>
+      <div class="stat-value accent">{{ summary.open_jobs }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Applicants</div>
+      <div class="stat-value success">{{ summary.total_applicants }}</div>
+    </div>
+  </div>
+
+  <div class="flex-between mt-3 mb-2">
+    <h2 class="mb-0">Your Job Postings</h2>
+    <a href="{{ url_for('company.post_job') }}" class="btn btn-primary btn-sm">+ Post a New Job</a>
+  </div>
+
+  {% if jobs %}
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Title</th><th>Location</th><th>Type</th><th>Status</th>
+            <th>Applicants</th><th>Posted</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for job in jobs %}
+          <tr>
+            <td>{{ job.title }}</td>
+            <td>{{ job.location or '—' }}</td>
+            <td>{{ job.job_type }}</td>
+            <td><span class="badge badge-{{ 'shortlisted' if job.status == 'Open' else 'rejected' }}">{{ job.status }}</span></td>
+            <td>
+              <a href="{{ url_for('company.view_applicants', job_id=job.job_id) }}">{{ job.applicant_count }} applicant{{ 's' if job.applicant_count != 1 else '' }}</a>
+            </td>
+            <td>{{ job.posted_at.strftime('%d %b %Y') }}</td>
+            <td class="actions-cell">
+              <a href="{{ url_for('company.edit_job', job_id=job.job_id) }}" class="btn btn-outline btn-sm">Edit</a>
+              <form method="POST" action="{{ url_for('company.delete_job_route', job_id=job.job_id) }}"
+                    class="inline-form" data-confirm="Delete this job posting? This cannot be undone.">
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>You haven't posted any jobs yet</h3>
+      <p>Post your first job to start receiving applications from students.</p>
+      <a href="{{ url_for('company.post_job') }}" class="btn btn-primary">Post a Job</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
