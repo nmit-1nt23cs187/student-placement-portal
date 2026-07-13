@@ -1,54 +1,168 @@
 {% extends "base.html" %}
 {% block title %}Edit Profile{% endblock %}
+
 {% block content %}
-<div class="container">
-  <div class="auth-wrapper card">
-    <h2>Edit Profile</h2>
-    <p>Email cannot be changed here — contact admin if you need to update it.</p>
 
-    <form method="POST" action="{{ url_for('student.profile') }}" data-validate>
-      <div class="form-group">
-        <label>Email (read-only)</label>
-        <input type="email" value="{{ student.email }}" disabled>
-      </div>
+<div class="container mt-4">
 
-      <div class="form-group">
-        <label for="full_name">Full Name</label>
-        <input type="text" id="full_name" name="full_name" data-rule="required" value="{{ student.full_name }}" required>
-        <div class="field-error">Please enter your full name.</div>
-      </div>
+    <!-- ================= PROFILE ================= -->
 
-      <div class="form-row">
-        <div class="form-group">
-          <label for="phone">Phone</label>
-          <input type="text" id="phone" name="phone" data-rule="phone" value="{{ student.phone or '' }}">
-          <div class="field-error">Enter a valid 10-digit number.</div>
-        </div>
-        <div class="form-group">
-          <label for="cgpa">CGPA</label>
-          <input type="number" id="cgpa" name="cgpa" data-rule="cgpa" step="0.01" min="0" max="10" value="{{ student.cgpa }}" required>
-          <div class="field-error">CGPA must be between 0 and 10.</div>
-        </div>
-      </div>
+    <div class="card p-4 mb-4">
 
-      <div class="form-row">
-        <div class="form-group">
-          <label for="branch">Branch</label>
-          <input type="text" id="branch" name="branch" data-rule="required" value="{{ student.branch }}" required>
-        </div>
-        <div class="form-group">
-          <label for="graduation_year">Graduation Year</label>
-          <input type="number" id="graduation_year" name="graduation_year" value="{{ student.graduation_year or '' }}">
-        </div>
-      </div>
+        <h2>Edit Profile</h2>
+        <hr>
 
-      <div class="form-group">
-        <label for="resume_link">Resume Link (Google Drive / GitHub etc.)</label>
-        <input type="url" id="resume_link" name="resume_link" value="{{ student.resume_link or '' }}" placeholder="https://...">
-      </div>
+        <form method="POST" action="{{ url_for('student.profile') }}">
 
-      <button type="submit" class="btn btn-primary btn-block">Save Changes</button>
-    </form>
-  </div>
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input
+                    type="email"
+                    class="form-control"
+                    value="{{ student.email }}"
+                    disabled>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Full Name</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    name="full_name"
+                    value="{{ student.full_name }}"
+                    required>
+            </div>
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Phone</label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        name="phone"
+                        value="{{ student.phone or '' }}">
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">CGPA</label>
+                    <input
+                        type="number"
+                        class="form-control"
+                        name="cgpa"
+                        step="0.01"
+                        min="0"
+                        max="10"
+                        value="{{ student.cgpa }}"
+                        required>
+                </div>
+
+            </div>
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Branch</label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        name="branch"
+                        value="{{ student.branch }}"
+                        required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Graduation Year</label>
+                    <input
+                        type="number"
+                        class="form-control"
+                        name="graduation_year"
+                        value="{{ student.graduation_year or '' }}">
+                </div>
+
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Resume Link</label>
+                <input
+                    type="url"
+                    class="form-control"
+                    name="resume_link"
+                    placeholder="https://drive.google.com/..."
+                    value="{{ student.resume_link or '' }}">
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Save Profile
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- ================= RESUME ================= -->
+
+    <div class="card p-4">
+
+        <h2>Resume</h2>
+        <hr>
+
+        {% if student.resume_filename %}
+
+            <div class="alert alert-success">
+                <strong>Resume Uploaded Successfully</strong>
+            </div>
+
+            <p>
+                <strong>Current Resume:</strong><br>
+                {{ student.resume_filename }}
+            </p>
+
+            <a
+                href="{{ url_for('student.view_resume') }}"
+                class="btn btn-info mb-3">
+                View Resume
+            </a>
+
+        {% else %}
+
+            <div class="alert alert-warning">
+                No resume uploaded.
+            </div>
+
+        {% endif %}
+
+        <form
+            method="POST"
+            action="{{ url_for('student.upload_resume') }}"
+            enctype="multipart/form-data">
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Upload Resume (PDF Only)
+                </label>
+
+                <input
+                    type="file"
+                    class="form-control"
+                    name="resume"
+                    accept=".pdf"
+                    required>
+
+            </div>
+
+            <button
+                type="submit"
+                class="btn btn-success">
+                Upload Resume
+            </button>
+
+        </form>
+
+    </div>
+
 </div>
+
 {% endblock %}

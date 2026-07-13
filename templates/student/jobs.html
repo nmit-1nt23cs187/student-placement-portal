@@ -1,104 +1,182 @@
 {% extends "base.html" %}
-<h1 style="color:red;">THIS IS MY JOBS PAGE</h1>
+
 {% block title %}Browse Jobs{% endblock %}
 
 {% block content %}
 
 <div class="container page">
 
-  <h1>Open Roles</h1>
-  <p>Search by job title, location, or company name.</p>
+    <h1>Browse Jobs</h1>
+    <p>Search by job title, company, or location.</p>
 
-  <!-- Search Bar -->
-  <div class="search-bar">
-    <input type="text"
-           id="job-search-input"
-           placeholder="e.g. Backend, Bengaluru, TechNova..."
-           value="{{ keyword }}">
-  </div>
+    <!-- Search -->
+    <div class="search-bar">
+        <form method="GET" action="{{ url_for('student.jobs') }}">
+            <input
+                type="text"
+                id="job-search-input"
+                name="q"
+                placeholder="e.g. Backend, Bengaluru, TechNova..."
+                value="{{ keyword or '' }}"
+            >
+        </form>
+    </div>
 
-  <!-- Jobs Grid -->
-  <div id="job-results" class="grid grid-3">
+    <!-- Jobs -->
+    <div id="job-results" class="grid grid-3">
 
-    {% if jobs %}
+        {% if jobs %}
 
-      {% for job in jobs %}
-      <div class="job-card">
+            {% for job in jobs %}
 
-        <!-- Title -->
-        <div class="job-title">{{ job.title }}</div>
-        <div class="job-company">{{ job.company_name }}</div>
+            <div class="job-card">
 
-        <!-- Meta -->
-        <div class="job-meta">
-          <span class="tag">{{ job.location or 'Remote' }}</span>
-          <span class="tag">{{ job.job_type }}</span>
-          <span class="tag">
-            ₹{{ job.salary if job.salary else 'Not disclosed' }}
-          </span>
-          <span class="tag">Min CGPA {{ job.min_cgpa }}</span>
-        </div>
+                <h3>{{ job.title }}</h3>
 
-        <!-- Description -->
-        <p>
-          {{ job.description[:120] }}
-          {% if job.description|length > 120 %}...
-          {% endif %}
-        </p>
+                <p>
+                    <strong>{{ job.company_name }}</strong>
+                </p>
 
-        <!-- Actions -->
-        <div class="job-actions">
+                <div class="job-meta">
 
-          <!-- APPLY BUTTON (FIXED) -->
-          <form method="POST"
-                action="{{ url_for('student.apply', job_id=job.job_id) }}">
+                    <span class="tag">
+                        {{ job.location or "Remote" }}
+                    </span>
 
-            {% if job.job_id in applied_ids %}
-              <button class="btn btn-secondary btn-sm" disabled>
-                Applied
-              </button>
-            {% else %}
-              <button class="btn btn-primary btn-sm" type="submit">
-                Apply Now
-              </button>
-            {% endif %}
+                    <span class="tag">
+                        {{ job.job_type }}
+                    </span>
 
-          </form>
+                    <span class="tag">
+                        ₹{{ job.salary if job.salary else "Not Disclosed" }}
+                    </span>
 
-          <!-- ANALYZE BUTTON (IMPORTANT) -->
-          {% if has_resume %}
-            <a href="{{ url_for('student.analyze_resume', job_id=job.job_id) }}"
-               class="btn btn-outline btn-sm">
-              Analyze Resume Match
-            </a>
-          {% else %}
-            <a href="{{ url_for('student.dashboard') }}"
-               class="btn btn-outline btn-sm">
-              Upload Resume to Analyze
-            </a>
-          {% endif %}
+                    <span class="tag">
+                        Min CGPA {{ job.min_cgpa }}
+                    </span>
 
-        </div>
+                </div>
 
-      </div>
-      {% endfor %}
+                <p>
+                    {{ job.description[:150] }}
+                    {% if job.description|length > 150 %}
+                        ...
+                    {% endif %}
+                </p>
 
-    {% else %}
+                {% if job.match_score is defined %}
 
-      <div class="empty-state" style="grid-column: 1 / -1;">
-        <h3>No open roles right now</h3>
-        <p>Check back later — new jobs are added regularly.</p>
-      </div>
+                <div style="margin-bottom:10px;">
 
-    {% endif %}
+                    <strong>
+                        Resume Match :
+                        {{ job.match_score }}%
+                    </strong>
 
-  </div>
+                    <div style="background:#ddd;height:8px;border-radius:8px;">
+
+                        <div
+                            style="
+                                width:{{ job.match_score }}%;
+                                height:8px;
+                                border-radius:8px;
+                                background:
+                                {% if job.match_score >= 75 %}
+                                    green
+                                {% elif job.match_score >= 50 %}
+                                    orange
+                                {% else %}
+                                    red
+                                {% endif %};
+                            ">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {% endif %}
+
+                <div class="job-actions">
+
+                    <!-- Apply -->
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('student.apply', job_id=job.job_id) }}"
+                    >
+
+                        {% if job.job_id in applied_ids %}
+
+                            <button
+                                class="btn btn-secondary btn-sm"
+                                disabled
+                            >
+                                Applied
+                            </button>
+
+                        {% else %}
+
+                            <button
+                                class="btn btn-primary btn-sm"
+                                type="submit"
+                            >
+                                Apply Now
+                            </button>
+
+                        {% endif %}
+
+                    </form>
+
+                    <!-- AI Resume Analysis -->
+
+                    {% if has_resume %}
+
+                    <a
+                        href="{{ url_for('student.analyze_resume_route', job_id=job.job_id) }}"
+                        class="btn btn-outline btn-sm"
+                    >
+                        AI Resume Analysis
+                    </a>
+
+                    {% else %}
+
+                    <a
+                        href="{{ url_for('student.profile') }}"
+                        class="btn btn-outline btn-sm"
+                    >
+                        Upload Resume
+                    </a>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-state">
+
+                <h3>No Jobs Available</h3>
+
+                <p>
+                    There are currently no open jobs.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
 </div>
 
-<!-- JS bridge -->
 <script>
-  window.appliedJobIds = {{ applied_ids | list | tojson }};
-  window.hasResume = {{ has_resume | tojson }};
+window.appliedJobIds = {{ applied_ids|list|tojson }};
+window.hasResume = {{ has_resume|tojson }};
 </script>
 
 {% endblock %}

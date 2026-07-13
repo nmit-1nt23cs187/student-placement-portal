@@ -1,17 +1,50 @@
 <h2>Recommended Jobs</h2>
 
-{% for job in results %}
-<div style="border:1px solid #ccc; padding:10px; margin:10px;">
-    <h3>{{ job.title }}</h3>
-    <p><b>{{ job.company }}</b></p>
-    <p>Score: {{ job.score }}</p>
-    <p>Fit: {{ job.job_fit }}</p>
+{% if results and results|length > 0 %}
 
-    <p>Missing Skills:</p>
-    <ul>
-        {% for skill in job.missing_skills %}
-        <li>{{ skill }}</li>
-        {% endfor %}
-    </ul>
-</div>
-{% endfor %}
+    {% for job in results %}
+
+    <div style="border:1px solid #ddd; padding:15px; margin:15px; border-radius:8px;">
+
+        <h3>{{ job.title }}</h3>
+        <p><b>{{ job.company }}</b></p>
+
+        <!-- SCORE -->
+        <p>
+            <b>Match Score:</b> {{ job.score }}%
+        </p>
+
+        <!-- FIT LEVEL -->
+        <p>
+            <b>Fit:</b>
+            {% if job.score >= 75 %}
+                Strong Match
+            {% elif job.score >= 50 %}
+                Moderate Match
+            {% else %}
+                Low Match
+            {% endif %}
+        </p>
+
+        <!-- MISSING SKILLS -->
+        <p><b>Missing Skills:</b></p>
+
+        {% if job.missing_skills and job.missing_skills|length > 0 %}
+            <ul>
+                {% for skill in job.missing_skills %}
+                    <li>{{ skill }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>None 🎉 You match all key skills</p>
+        {% endif %}
+
+    </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <p>No job recommendations available. Upload your resume first.</p>
+
+{% endif %}

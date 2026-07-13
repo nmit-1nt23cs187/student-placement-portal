@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+
+{% block title %}
+My Resume Analyses
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container page">
+
+<h1>My Resume Analyses</h1>
+
+<p>
+    Here are your previous AI resume analysis results.
+</p>
+
+
+{% if analyses %}
+
+
+{% for analysis in analyses %}
+
+
+<div class="job-card">
+
+
+    <!-- Job Information -->
+
+    <h2>
+        {{ analysis.job_title or "Job Analysis" }}
+    </h2>
+
+
+    <p>
+        Company:
+        <strong>
+            {{ analysis.company_name or "N/A" }}
+        </strong>
+    </p>
+
+
+
+    <!-- ATS Score -->
+
+    <div style="margin:20px 0;">
+
+        <h1>
+            {{ analysis.match_score }}%
+        </h1>
+
+        <p>
+            ATS Resume Match Score
+        </p>
+
+    </div>
+
+
+
+
+    <!-- Matched Skills -->
+
+    <h3>
+        Matched Skills
+    </h3>
+
+
+    {% if analysis.matched_skills %}
+
+        <div class="skill-pills">
+
+            {% for skill in analysis.matched_skills.split(",") %}
+
+            <span class="skill-pill skill-matched">
+
+                ✔ {{ skill }}
+
+            </span>
+
+            {% endfor %}
+
+        </div>
+
+
+    {% else %}
+
+        <p class="muted">
+            No matched skills found.
+        </p>
+
+    {% endif %}
+
+
+
+
+
+
+    <!-- Missing Skills -->
+
+    <h3>
+        Missing Skills
+    </h3>
+
+
+    {% if analysis.missing_skills %}
+
+
+        <div class="skill-pills">
+
+
+            {% for skill in analysis.missing_skills.split(",") %}
+
+
+            <span class="skill-pill skill-missing">
+
+                ✖ {{ skill }}
+
+            </span>
+
+
+            {% endfor %}
+
+
+        </div>
+
+
+    {% else %}
+
+
+        <p class="muted">
+            No missing skills.
+        </p>
+
+
+    {% endif %}
+
+
+
+
+
+
+
+    <!-- Suggestions -->
+
+
+    {% if analysis.suggestions %}
+
+
+    <h3>
+        Suggestions
+    </h3>
+
+
+    <ul>
+
+
+        {% for tip in analysis.suggestions.split(" | ") %}
+
+
+        <li>
+            {{ tip }}
+        </li>
+
+
+        {% endfor %}
+
+
+    </ul>
+
+
+    {% endif %}
+
+
+
+
+
+
+
+    <!-- Date -->
+
+
+    {% if analysis.analyzed_at %}
+
+
+    <p>
+
+        <small>
+
+            Analyzed on:
+            {{ analysis.analyzed_at }}
+
+        </small>
+
+    </p>
+
+
+    {% endif %}
+
+
+
+
+
+
+
+    <!-- Button -->
+
+
+    <a
+    href="{{ url_for(
+        'student.analyze_resume_route',
+        job_id=analysis.job_id
+    ) }}"
+    class="btn btn-primary">
+
+
+        View Full Analysis
+
+
+    </a>
+
+
+
+</div>
+
+
+{% endfor %}
+
+
+
+{% else %}
+
+
+
+<div class="empty-state">
+
+
+<h3>
+    No Analyses Yet
+</h3>
+
+
+<p>
+    Analyze your resume with jobs to see results here.
+</p>
+
+
+</div>
+
+
+
+{% endif %}
+
+
+
+</div>
+
+
+{% endblock %}

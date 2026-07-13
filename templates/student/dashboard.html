@@ -1,162 +1,99 @@
 {% extends "base.html" %}
+
 {% block title %}Student Dashboard{% endblock %}
 
 {% block content %}
+
 <div class="container page">
 
   <h1>Welcome, {{ student.full_name }}</h1>
-  <p>
-    {{ student.branch }} &middot;
-    CGPA {{ student.cgpa }} &middot;
-    Class of {{ student.graduation_year or '—' }}
-  </p>
 
-  <!-- STATS -->
-  <div class="grid grid-4 mt-2">
-    <div class="stat-card">
-      <div class="stat-label">Total Applications</div>
-      <div class="stat-value">{{ summary.total_applications }}</div>
+  <!-- PROFILE SUMMARY -->
+  <div class="grid grid-3 mt-2">
+
+    <div class="card">
+      <h3>Total Applications</h3>
+      <p>{{ summary.total_applications }}</p>
     </div>
 
-    <div class="stat-card">
-      <div class="stat-label">Pending</div>
-      <div class="stat-value">{{ summary.pending }}</div>
+    <div class="card">
+      <h3>Pending</h3>
+      <p>{{ summary.pending }}</p>
     </div>
 
-    <div class="stat-card">
-      <div class="stat-label">Shortlisted</div>
-      <div class="stat-value accent">{{ summary.shortlisted }}</div>
+    <div class="card">
+      <h3>Shortlisted</h3>
+      <p>{{ summary.shortlisted }}</p>
     </div>
-
-    <div class="stat-card">
-      <div class="stat-label">Selected</div>
-      <div class="stat-value success">{{ summary.selected }}</div>
-    </div>
-  </div>
-
-  <!-- RESUME SECTION -->
-  <div class="flex-between mt-3 mb-2">
-    <h2 class="mb-0">Resume & AI Resume Analyzer</h2>
-
-    {% if student.resume_filename %}
-      <a href="{{ url_for('student.resume_analyses') }}"
-         class="btn btn-outline btn-sm">
-        View Analysis History
-      </a>
-    {% endif %}
-  </div>
-
-  <div class="card resume-card">
-
-    {% if student.resume_filename %}
-
-      <div class="flex-between">
-
-        <div>
-          <p class="mb-0">
-            <strong>Current resume:</strong> uploaded
-            {% if student.resume_uploaded_at %}
-              ({{ student.resume_uploaded_at.strftime('%d %b %Y') }})
-            {% endif %}
-          </p>
-
-          <a href="{{ url_for('student.view_resume') }}"
-             target="_blank"
-             rel="noopener">
-            View uploaded PDF
-          </a>
-        </div>
-
-        <!-- FIXED BUTTON: Now clearly goes to JOBS -->
-        <a href="{{ url_for('student.jobs') }}"
-           class="btn btn-primary btn-sm">
-          Browse Jobs to Analyze
-        </a>
-
-      </div>
-
-      <p class="form-hint mt-1">
-        Select a job from the jobs page to analyze your resume match score.
-      </p>
-
-    {% else %}
-
-      <p>
-        Upload your resume (PDF only, max 5MB) to unlock the
-        <strong>AI Resume Analyzer</strong>. It compares your resume
-        with job descriptions and shows a match score with suggestions.
-      </p>
-
-    {% endif %}
-
-    <!-- UPLOAD FORM -->
-    <form method="POST"
-          action="{{ url_for('student.upload_resume') }}"
-          enctype="multipart/form-data"
-          class="resume-upload-form mt-2">
-
-      <input type="file" name="resume" accept="application/pdf" required>
-
-      <button type="submit" class="btn btn-primary btn-sm">
-        {{ 'Replace Resume' if student.resume_filename else 'Upload Resume' }}
-      </button>
-
-    </form>
 
   </div>
 
-  <!-- RECENT APPLICATIONS -->
-  <div class="flex-between mt-3 mb-2">
-    <h2 class="mb-0">Recent Applications</h2>
-    <a href="{{ url_for('student.jobs') }}"
-       class="btn btn-primary btn-sm">
-      Browse Jobs
-    </a>
-  </div>
+  <!-- QUICK ACTIONS -->
+  <div class="card mt-3">
 
-  {% if recent %}
+    <h3>Quick Actions</h3>
 
-    <div class="table-wrapper">
-      <table>
-        <thead>
-          <tr>
-            <th>Job</th>
-            <th>Company</th>
-            <th>Applied On</th>
-            <th>Status</th>
-          </tr>
-        </thead>
+    <div class="job-actions">
 
-        <tbody>
-          {% for app in recent %}
-          <tr>
-            <td>{{ app.title }}</td>
-            <td>{{ app.company_name }}</td>
-            <td>{{ app.applied_at.strftime('%d %b %Y') }}</td>
-            <td>
-              <span class="badge badge-{{ app.status.lower() }}">
-                {{ app.status }}
-              </span>
-            </td>
-          </tr>
-          {% endfor %}
-        </tbody>
-
-      </table>
-    </div>
-
-  {% else %}
-
-    <div class="empty-state">
-      <h3>No applications yet</h3>
-      <p>Browse jobs and apply — your activity will show here.</p>
-      <a href="{{ url_for('student.jobs') }}"
-         class="btn btn-primary">
+      <a href="{{ url_for('student.jobs') }}" class="btn btn-primary">
         Browse Jobs
       </a>
+
+      <a href="{{ url_for('student.applications') }}" class="btn btn-outline">
+        My Applications
+      </a>
+
+      <a href="{{ url_for('student.profile') }}" class="btn btn-outline">
+        Edit Profile
+      </a>
+
+      {% if student.resume_filename %}
+
+        <a href="{{ url_for('student.view_resume') }}" class="btn btn-outline">
+          View Resume
+        </a>
+
+      {% endif %}
+
     </div>
 
-  {% endif %}
+  </div>
+
+  <!-- 🔥 AI FEATURES SECTION (CORRECT PLACE) -->
+  <div class="card mt-3">
+
+    <h3>AI Career Assistant</h3>
+    <p>Get personalized job recommendations based on your resume.</p>
+
+    <a href="{{ url_for('student.job_recommendations') }}"
+       class="btn btn-success"
+       style="margin-top:10px;">
+       🚀 AI Job Recommendations
+    </a>
+
+  </div>
+
+  <!-- RECENT ACTIVITY -->
+  <div class="card mt-3">
+
+    <h3>Recent Applications</h3>
+
+    {% if recent %}
+
+      <ul>
+        {% for app in recent %}
+          <li>
+            Job ID: {{ app.job_id }} — Status: {{ app.status }}
+          </li>
+        {% endfor %}
+      </ul>
+
+    {% else %}
+      <p>No recent applications.</p>
+    {% endif %}
+
+  </div>
 
 </div>
+
 {% endblock %}

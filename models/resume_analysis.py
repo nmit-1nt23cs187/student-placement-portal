@@ -1,90 +1,550 @@
 """
 models/resume_analysis.py
 ---------------------------
-Data-access functions for the `resume_analyses` table — stores the
-result of running a student's resume against a specific job's
-description through utils/resume_analyzer.py.
+Data-access functions for the `resume_analyses` table.
 
-Why store the result at all (instead of just computing it fresh every
-time and showing it)? Two reasons:
-1. It gives the student a history they can look back on ("My Resume
-   Analyses") instead of having to re-run it to remember a past score.
-2. It's exactly the kind of "store the analysis in the database"
-   requirement called out explicitly in the feature spec — and it's
-   genuinely useful: an admin could later query this table to see
-   which students are well-matched to which open roles.
+Stores AI ATS resume analysis results:
+- student
+- job
+- ATS score
+- score breakdown
+- matched skills
+- missing skills
+- suggestions
 """
 
 from utils.db import get_db_connection
 
 
+
+# -------------------------------------------------
+# SAVE RESUME ANALYSIS
+# -------------------------------------------------
+
 def save_analysis(student_id, job_id, result):
     """
-    Inserts a new analysis row, OR updates the existing one if this
-    student has already analyzed their resume against this exact job
-    before (enforced by a UNIQUE(student_id, job_id) constraint — see
-    migrations/002_resume_analyzer.sql). This means re-running the
-    analyzer after updating your resume always shows your latest
-    result instead of piling up duplicate history rows for the same job.
+    Insert resume analysis result.
+
+    Updates existing analysis if the same
+    student-job combination already exists.
     """
+
+
     connection = get_db_connection()
+
+
     if connection is None:
         return False
 
-    matched_str = ",".join(result.get("resume_skills", []))
-    missing_str = ",".join(result["missing_skills"])
-    suggestions_str = " | ".join(result["suggestions"])
+
 
     try:
+
         cursor = connection.cursor()
+
+
+
+        # -----------------------------
+        # Convert lists to strings
+        # -----------------------------
+
+        matched_skills = result.get(
+            "matched_skills",
+            []
+        )
+
+
+        missing_skills = result.get(
+            "missing_skills",
+            []
+        )
+
+
+        suggestions = result.get(
+            "suggestions",
+            []
+        )
+
+
+
+        if isinstance(matched_skills, list):
+
+            matched_skills = ", ".join(
+                matched_skills
+            )
+
+
+
+        if isinstance(missing_skills, list):
+
+            missing_skills = ", ".join(
+                missing_skills
+            )
+
+
+
+        if isinstance(suggestions, list):
+
+            suggestions = " | ".join(
+                suggestions
+            )
+
+
+
+        # -----------------------------
+        # Scores
+        # -----------------------------
+
+        ats_score = result.get(
+            "ats_score",
+            0
+        )
+
+
+        skill_score = result.get(
+            "skill_score",
+            0
+        )
+
+
+        keyword_score = result.get(
+            "keyword_score",
+            0
+        )
+
+
+        section_score = result.get(
+            "section_score",
+            0
+        )
+
+
+        experience_score = result.get(
+            "experience_score",
+            0
+        )
+
+
+        education_score = result.get(
+            "education_score",
+            0
+        )
+
+
+
+        # -----------------------------
+        # Insert Query
+        # -----------------------------
+
         query = """
-            INSERT INTO resume_analyses
-                (student_id, job_id, match_score, matched_skills, missing_skills, suggestions)
-            VALUES (%s, %s, %s, %s, %s, %s)
-            ON DUPLICATE KEY UPDATE
-                match_score = VALUES(match_score),
-                matched_skills = VALUES(matched_skills),
-                missing_skills = VALUES(missing_skills),
-                suggestions = VALUES(suggestions),
-                analyzed_at = CURRENT_TIMESTAMP
+
+        INSERT INTO resume_analyses
+
+        (
+
+            student_id,
+
+            job_id,
+
+            match_score,
+
+
+            skill_score,
+
+            keyword_score,
+
+            section_score,
+
+            experience_score,
+
+            education_score,
+
+
+            matched_skills,
+
+            missing_skills,
+
+            suggestions
+
+        )
+
+
+        VALUES
+
+        (
+
+            %s,%s,%s,
+
+            %s,%s,%s,%s,%s,
+
+            %s,%s,%s
+
+        )
+
+
+        ON DUPLICATE KEY UPDATE
+
+
+            match_score = VALUES(match_score),
+
+
+            skill_score = VALUES(skill_score),
+
+
+            keyword_score = VALUES(keyword_score),
+
+
+            section_score = VALUES(section_score),
+
+
+            experience_score = VALUES(experience_score),
+
+
+            education_score = VALUES(education_score),
+
+
+            matched_skills = VALUES(matched_skills),
+
+
+            missing_skills = VALUES(missing_skills),
+
+
+            suggestions = VALUES(suggestions),
+
+
+            analyzed_at = CURRENT_TIMESTAMP
+
         """
-        cursor.execute(query, (
-            student_id, job_id, result["match_score"],
-            matched_str, missing_str, suggestions_str,
-        ))
+
+
+
+        cursor.execute(
+
+            query,
+
+            (
+
+                student_id,
+
+                job_id,
+
+                ats_score,
+
+
+                skill_score,
+
+                keyword_score,
+
+                section_score,
+
+                experience_score,
+
+                education_score,
+
+
+                matched_skills,
+
+                missing_skills,
+
+                suggestions
+
+            )
+
+        )
+
+
+
         connection.commit()
+
+
+
         cursor.close()
+
+
         return True
+
+
+
     except Exception as e:
-        print(f"[DB ERROR] save_analysis: {e}")
+
+
+        print(
+            f"[DB ERROR] save_analysis: {e}"
+        )
+
+
         return False
+
+
+
     finally:
+
         connection.close()
 
 
+
+
+
+# -------------------------------------------------
+# GET STUDENT ANALYSIS HISTORY
+# -------------------------------------------------
+
 def get_analyses_for_student(student_id):
+
     """
-    Returns every saved analysis for a student, newest first, joined
-    with job + company info so the dashboard can display "65% match —
-    Backend Developer @ TechNova" without a second query per row.
+    Returns all previous resume analyses.
+
+    Includes:
+    - job details
+    - ATS score
+    - score breakdown
+    - skills
+    - suggestions
     """
+
+
+
     connection = get_db_connection()
+
+
+
     if connection is None:
+
         return []
 
+
+
     try:
-        cursor = connection.cursor(dictionary=True)
+
+
+        cursor = connection.cursor(
+            dictionary=True
+        )
+
+
+
         query = """
-            SELECT ra.*, j.title, c.company_name
-            FROM resume_analyses ra
-            JOIN jobs j ON ra.job_id = j.job_id
-            JOIN companies c ON j.company_id = c.company_id
-            WHERE ra.student_id = %s
-            ORDER BY ra.analyzed_at DESC
+
+        SELECT
+
+
+            ra.analysis_id,
+
+
+            ra.job_id,
+
+
+            ra.match_score,
+
+
+            ra.skill_score,
+
+
+            ra.keyword_score,
+
+
+            ra.section_score,
+
+
+            ra.experience_score,
+
+
+            ra.education_score,
+
+
+            ra.matched_skills,
+
+
+            ra.missing_skills,
+
+
+            ra.suggestions,
+
+
+            ra.analyzed_at,
+
+
+
+            j.title AS job_title,
+
+
+            c.company_name
+
+
+
+        FROM resume_analyses ra
+
+
+
+        JOIN jobs j
+
+        ON ra.job_id = j.job_id
+
+
+
+        JOIN companies c
+
+        ON j.company_id = c.company_id
+
+
+
+        WHERE ra.student_id = %s
+
+
+
+        ORDER BY ra.analyzed_at DESC
+
+
+
         """
-        cursor.execute(query, (student_id,))
-        rows = cursor.fetchall()
+
+
+
+        cursor.execute(
+
+            query,
+
+            (student_id,)
+
+        )
+
+
+
+        analyses = cursor.fetchall()
+
+
+
         cursor.close()
-        return rows
+
+
+
+        return analyses
+
+
+
+
+    except Exception as e:
+
+
+        print(
+            f"[DB ERROR] get_analyses_for_student: {e}"
+        )
+
+
+        return []
+
+
+
     finally:
+
+        connection.close()
+def get_analysis_by_id(
+        analysis_id,
+        student_id
+):
+
+    connection = get_db_connection()
+
+
+    if connection is None:
+        return None
+
+
+    try:
+
+        cursor = connection.cursor(
+            dictionary=True
+        )
+
+
+        query = """
+
+        SELECT
+
+            ra.analysis_id,
+
+            ra.match_score,
+
+            ra.skill_score,
+
+            ra.keyword_score,
+
+            ra.section_score,
+
+            ra.experience_score,
+
+            ra.education_score,
+
+
+            ra.matched_skills,
+
+            ra.missing_skills,
+
+            ra.suggestions,
+
+
+            ra.analyzed_at,
+
+
+            j.title AS job_title,
+
+
+            c.company_name
+
+
+        FROM resume_analyses ra
+
+
+        JOIN jobs j
+
+        ON ra.job_id = j.job_id
+
+
+        JOIN companies c
+
+        ON j.company_id = c.company_id
+
+
+        WHERE
+
+            ra.analysis_id=%s
+
+        AND
+
+            ra.student_id=%s
+
+        """
+
+
+        cursor.execute(
+            query,
+            (
+                analysis_id,
+                student_id
+            )
+        )
+
+
+        data = cursor.fetchone()
+
+
+        cursor.close()
+
+
+        return data
+
+
+
+    except Exception as e:
+
+        print(
+            f"[DB ERROR] get_analysis_by_id: {e}"
+        )
+
+        return None
+
+
+
+    finally:
+
         connection.close()

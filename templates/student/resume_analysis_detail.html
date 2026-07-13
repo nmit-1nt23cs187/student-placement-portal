@@ -1,0 +1,116 @@
+{% extends "student/base.html" %}
+
+
+{% block content %}
+
+
+<h2>
+Resume Match Analysis
+</h2>
+
+
+<h3>
+{{ analysis.job_title }}
+</h3>
+
+
+<p>
+Company:
+{{ analysis.company_name }}
+</p>
+
+
+
+<div class="score-card">
+
+<h1>
+{{ analysis.match_score }}%
+</h1>
+
+<p>
+ATS Resume Match Score
+</p>
+
+</div>
+
+
+
+<h3>
+Score Breakdown
+</h3>
+
+
+<p>
+Skill Match:
+{{ analysis.skill_score }}%
+</p>
+
+
+<p>
+Keyword Similarity:
+{{ analysis.keyword_score }}%
+</p>
+
+
+<p>
+Resume Sections:
+{{ analysis.section_score }}%
+</p>
+
+
+<p>
+Experience:
+{{ analysis.experience_score }}%
+</p>
+
+
+<p>
+Education:
+{{ analysis.education_score }}%
+</p>
+
+
+
+
+<h3>
+Matched Skills
+</h3>
+
+<p>
+✔ {{ analysis.matched_skills }}
+</p>
+
+
+
+<h3>
+Missing Skills
+</h3>
+
+<p>
+✖ {{ analysis.missing_skills }}
+</p>
+
+
+
+<h3>
+AI Suggestions
+</h3>
+
+<p>
+{{ analysis.suggestions }}
+</p>
+
+
+
+<p>
+Analyzed:
+{{ analysis.analyzed_at }}
+</p>
+
+
+<a href="{{ url_for('student.resume_analyses') }}">
+← Back
+</a>
+
+
+{% endblock %}
